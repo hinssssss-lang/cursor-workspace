@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}成绩{% endblock %}
+{% block kicker %}共 {{ total }} 条记录{% endblock %}
+{% block heading %}成绩{% endblock %}
+{% block content %}
+  <section class="split form-split">
+    <article class="card form-card">
+      <header class="card-head"><h2>录入成绩</h2><span>同一学期重复录入会覆盖</span></header>
+      <form method="post" class="stack-form">
+        <label>学生
+          <select name="student_id" required>
+            <option value="">请选择</option>
+            {% for item in students %}
+              <option value="{{ item.id }}">{{ item.class_name }} · {{ item.name }}（{{ item.student_no }}）</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>课程
+          <select name="course_id" required>
+            <option value="">请选择</option>
+            {% for item in courses %}
+              <option value="{{ item.id }}">{{ item.name }} · {{ item.credit }} 学分</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>学期
+          <input name="term" list="term-list" value="{{ current_term }}" maxlength="30" required>
+          <datalist id="term-list">
+            {% for item in terms %}<option value="{{ item }}">{% endfor %}
+          </datalist>
+        </label>
+        <label>分数
+          <input name="score" type="number" min="0" max="100" step="0.1" required>
+        </label>
+        <button class="btn" type="submit">保存成绩</button>
+      </form>
+    </article>
+    <article class="card form-card">
+      <header class="card-head"><h2>课程</h2></header>
+      <form method="post" class="inline-form">
+        <input type="hidden" name="action" value="course">
+        <input name="course_name" maxlength="20" placeholder="课程名称" required>
+        <input name="credit" type="number" min="0.5" max="10" step="0.5" value="1" required>
+        <button class="btn" type="submit">添加</button>
+      </form>
+      <ul class="chips">
+        {% for item in courses %}
+          <li>
+            <span>{{ item.name }} <small>{{ item.credit }} 学分</small></span>
+            <form method="post" action="{{ url_for('course_delete', course_id=item.id) }}" onsubmit="return confirm('确定删除课程 {{ item.name }}？')">
+              <button type="submit">删除</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="empty">还没有课程。</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </section>
+
+  <form class="filters" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="搜索姓名或学号">
+    <select name="class_id">
+      <option value="">全部班级</option>
+      {% for item in classes %}
+        <option value="{{ item.id }}" {% if class_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="course_id">
+      <option value="">全部课程</option>
+      {% for item in courses %}
+        <option value="{{ item.id }}" {% if course_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="term">
+      <option value="">全部学期</option>
+      {% for item in terms %}
+        <option value="{{ item }}" {% if term == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">筛选</button>
+    {% if q or class_id or course_id or term %}
+      <a class="btn ghost" href="{{ url_for('scores') }}">清除</a>
+    {% endif %}
+  </form>
+
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>学号</th>
+            <th>姓名</th>
+            <th>班级</th>
+            <th>课程</th>
+            <th>学期</th>
+            <th>分数</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td class="num">{{ row.student_no }}</td>
+              <td>{{ row.student_name }}</td>
+              <td>{{ row.class_name }}</td>
+              <td>{{ row.course_name }}</td>
+              <td>{{ row.term }}</td>
+              <td><b class="score {{ 'low' if row.score < 60 else 'high' if row.score >= 90 else 'mid' }}">{{ row.score }}</b></td>
+              <td class="ops">
+                <form method="post" action="{{ url_for('score_delete', score_id=row.id) }}" onsubmit="return confirm('确定删除这条成绩？')">
+                  <button type="submit">删除</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="empty">没有符合条件的成绩。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if pages > 1 %}
+      <footer class="pager">
+        {% if prev_url %}<a href="{{ prev_url }}">上一页</a>{% else %}<span>上一页</span>{% endif %}
+        <b>{{ page }} / {{ pages }}</b>
+        {% if next_url %}<a href="{{ next_url }}">下一页</a>{% else %}<span>下一页</span>{% endif %}
+      </footer>
+    {% endif %}
+  </section>
+{% endblock %}

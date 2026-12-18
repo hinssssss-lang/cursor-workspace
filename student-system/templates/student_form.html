@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ "编辑学生" if editing else "新增学生" }}{% endblock %}
+{% block kicker %}学生档案{% endblock %}
+{% block heading %}{{ "编辑学生" if editing else "新增学生" }}{% endblock %}
+{% block actions %}
+  <a class="btn ghost" href="{{ url_for('students') }}">返回名册</a>
+{% endblock %}
+{% block content %}
+  <section class="card form-card">
+    {% if errors %}
+      <ul class="errors">
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% if not classes %}
+      <p class="empty">还没有班级。请先到「班级」页面创建一个班级。</p>
+    {% else %}
+      <form method="post" class="grid-form">
+        <label>学号
+          <input name="student_no" value="{{ form.student_no }}" maxlength="20" required>
+        </label>
+        <label>姓名
+          <input name="name" value="{{ form.name }}" maxlength="20" required>
+        </label>
+        <fieldset>
+          <legend>性别</legend>
+          <label class="check"><input type="radio" name="gender" value="男" {% if form.gender == '男' %}checked{% endif %}> 男</label>
+          <label class="check"><input type="radio" name="gender" value="女" {% if form.gender == '女' %}checked{% endif %}> 女</label>
+        </fieldset>
+        <label>班级
+          <select name="class_id" required>
+            <option value="">请选择</option>
+            {% for item in classes %}
+              <option value="{{ item.id }}" {% if form.class_id|string == item.id|string %}selected{% endif %}>{{ item.grade }} · {{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>电话
+          <input name="phone" value="{{ form.phone }}" inputmode="numeric" maxlength="11" placeholder="可留空">
+        </label>
+        <label>入学日期
+          <input type="date" name="enrolled_at" value="{{ form.enrolled_at }}" required>
+        </label>
+        <div class="form-actions">
+          <button class="btn" type="submit">{{ "保存修改" if editing else "添加学生" }}</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}
