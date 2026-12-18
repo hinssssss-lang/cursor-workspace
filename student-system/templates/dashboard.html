@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}总览{% endblock %}
+{% block kicker %}本学期 · {{ term }}{% endblock %}
+{% block heading %}教务总览{% endblock %}
+{% block actions %}
+  <a class="btn" href="{{ url_for('student_new') }}">登记学生</a>
+{% endblock %}
+{% block content %}
+  <section class="stats">
+    <article class="stat">
+      <span>在校学生</span>
+      <strong>{{ stats.students }}</strong>
+    </article>
+    <article class="stat">
+      <span>班级</span>
+      <strong>{{ stats.classes }}</strong>
+    </article>
+    <article class="stat">
+      <span>加权平均分</span>
+      <strong>{{ stats.avg if stats.avg is not none else "—" }}</strong>
+    </article>
+    <article class="stat">
+      <span>及格率</span>
+      <strong>{{ stats.pass_rate ~ "%" if stats.pass_rate is not none else "—" }}</strong>
+    </article>
+  </section>
+
+  <section class="split">
+    <article class="card">
+      <header class="card-head">
+        <h2>各班平均分</h2>
+        <span>{{ term }}</span>
+      </header>
+      {% if class_avgs %}
+        <ul class="bars">
+          {% for row in class_avgs %}
+            <li>
+              <div class="bar-label">
+                <span>{{ row.name }}</span>
+                <b>{{ row.avg_score if row.avg_score is not none else "—" }}</b>
+              </div>
+              <div class="track">
+                <i style="width: {{ row.avg_score or 0 }}%"></i>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">还没有班级。</p>
+      {% endif %}
+    </article>
+    <article class="card">
+      <header class="card-head">
+        <h2>加权成绩前五</h2>
+        <span>按学分加权</span>
+      </header>
+      {% if ranking %}
+        <ol class="rank">
+          {% for row in ranking %}
+            <li>
+              <em>{{ loop.index }}</em>
+              <div>
+                <strong>{{ row.name }}</strong>
+                <small>{{ row.class_name }} · {{ row.student_no }}</small>
+              </div>
+              <b class="score {{ 'high' if row.avg_score >= 90 else 'mid' }}">{{ row.avg_score }}</b>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="empty">本学期还没有成绩。</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>最近登记</h2>
+      <a href="{{ url_for('students') }}">查看名册</a>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>学号</th>
+            <th>姓名</th>
+            <th>性别</th>
+            <th>班级</th>
+            <th>入学日期</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in latest %}
+            <tr>
+              <td class="num">{{ row.student_no }}</td>
+              <td>{{ row.name }}</td>
+              <td>{{ row.gender }}</td>
+              <td>{{ row.class_name }}</td>
+              <td class="num">{{ row.enrolled_at }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="empty">还没有学生。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
